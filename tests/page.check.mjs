@@ -344,6 +344,20 @@ await check('sections fade in without flashing first', async (page) => {
   assert.equal(ops.at(-1), 1);
 });
 
+await check('paper frame stays within the screen', async page => {
+  for (const width of [320, 375, 820, 1280]) {
+    await page.setViewportSize({width, height: 900});
+    await page.goto(url);
+    const frame = await page.locator('.frame').evaluate(el => {
+      const s = getComputedStyle(el);
+      return [s.borderLeftStyle, s.boxShadow, document.documentElement.scrollWidth];
+    });
+    assert.equal(frame[0], 'double');
+    assert.notEqual(frame[1], 'none');
+    assert.equal(frame[2], width);
+  }
+});
+
 await browser.close();
 console.log(failures ? `${failures} failed` : 'all passed');
 process.exit(failures ? 1 : 0);
