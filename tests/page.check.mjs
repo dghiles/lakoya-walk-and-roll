@@ -9,14 +9,18 @@ const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT.replace(/^~/, process.env.HOME));
 const url = process.argv[2] || pathToFileURL(new URL('../index.html', import.meta.url).pathname).href;
 
-const SUCCESS = "Thanks, you're on the list. See you Saturday, December 26 at 9:00 a.m. on Vivaldi Court.";
+const SUCCESS = "Thanks, you're on the list. See you Saturday, December 26 at 9:00 a.m. on Costa Circle.";
+const MAP = 'https://www.google.com/maps/search/?api=1&query=Costa+Circle+%26+Vivaldi+Court%2C+Naples%2C+FL+34113';
 const FACTS = [
-  'Walk and Roll Lakoya 2026', 'Saturday, December 26, 2026', '9:00 a.m.', 'Vivaldi Court',
+  'A Lakoya neighborhood event',
+  'Walk and Roll Lakoya 2026', 'Saturday, December 26, 2026', '9:00 a.m. start',
+  'Start: Costa Circle at Vivaldi Court',
   'As many laps as you want around the Lakoya circle',
-  'Jog, walk, bike, roller skate, anything without a motor',
+  'Or just come say hi',
+  'We welcome all friends and family of Lakoya',
   'Best decorated wagon, bike, costume, roller skates or otherwise',
   'Starting line', 'Water', 'Beverages and snacks at the refreshment tent',
-  'Jim Hiles', 'jimhilesmail@yahoo.com',
+  'Jim Hiles', 'hello@lakoyawalkandroll.com',
 ];
 
 const browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true });
@@ -53,7 +57,14 @@ await check('event facts appear verbatim', async (page) => {
   // textContent: the words in the page, before CSS capitals styling.
   const text = (await page.locator('body').textContent()).replace(/\s+/g, ' ');
   for (const f of FACTS) assert.ok(text.includes(f), `missing: ${f}`);
-  assert.equal(await page.locator('a[href="mailto:jimhilesmail@yahoo.com"]').count(), 1);
+  assert.equal(await page.locator('a[href="mailto:hello@lakoyawalkandroll.com"]').count(), 1);
+  assert.ok(!text.includes('yahoo.com'), 'personal email still on the page');
+  const activities = await page.locator('ul.activities li').allTextContents();
+  assert.deepEqual(activities.map((s) => s.trim()), ['Walk', 'Run', 'Jog', 'Bike', 'Roller skate', 'Anything without a motor']);
+  assert.equal(await page.locator('.card').count(), 3);
+  const map = page.getByRole('link', { name: /Google Maps/ });
+  assert.equal(await map.getAttribute('href'), MAP);
+  assert.equal(await map.isVisible(), true);
   assert.equal(await page.locator('a[href="#rsvp"]').first().isVisible(), true);
 });
 
