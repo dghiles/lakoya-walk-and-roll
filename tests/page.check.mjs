@@ -1,0 +1,142 @@
+// Page checks in installed Chrome. Run:
+//   PLAYWRIGHT=~/Developer/loiter-list/node_modules/playwright node tests/page.check.mjs [url]
+// Default url is the local index.html. RSVP requests are answered by a stub, never sent.
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+import assert from 'node:assert/strict';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PLAYWRIGHT.replace(/^~/, process.env.HOME));
+const url = process.argv[2] || pathToFileURL(new URL('../index.html', import.meta.url).pathname).href;
+
+const SUCCESS = "Thanks, you're on the list. See you Saturday, December 26 at 9:00 a.m. on Vivaldi Court.";
+const FACTS = [
+  'Walk and Roll Lakoya 2026', 'Saturday, December 26, 2026', '9:00 a.m.', 'Vivaldi Court',
+  'As many laps as you want around the Lakoya circle',
+  'Jog, walk, bike, roller skate, anything without a motor',
+  'Best decorated wagon, bike, costume, roller skates or otherwise',
+  'Starting line', 'Water', 'Beverages and snacks at the refreshment tent',
+  'Jim Hiles', 'jimhilesmail@yahoo.com',
+];
+
+const browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true });
+let failures = 0;
+async function check(name, fn) {
+  const page = await browser.newPage({ viewport: { width: 375, height: 812 } });
+  try { await fn(page); console.log('ok  ', name); }
+  catch (e) { failures++; console.log('FAIL', name, '\n     ', e.message.split('\n')[0]); }
+  finally { await page.close(); }
+}
+async function stub(page, body, delay = 0) {
+  const requests = [];
+  await page.route('**/macros/s/**', async (route) => {
+    requests.push(route.request().postData());
+    await new Promise((r) => setTimeout(r, delay));
+    await route.fulfill({ status: 200, contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
+  });
+  return requests;
+}
+async function fill(page) {
+  await page.getByLabel('Name', { exact: true }).fill('Test Person');
+  await page.getByLabel(/Head count/).fill('3');
+}
+
+await check('no sideways scroll at 375 px', async (page) => {
+  await page.goto(url);
+  const w = await page.evaluate(() => document.documentElement.scrollWidth);
+  assert.ok(w <= 375, `scrollWidth ${w}`);
+});
+
+await check('event facts appear verbatim', async (page) => {
+  await page.goto(url);
+  // textContent: the words in the page, before CSS capitals styling.
+  const text = (await page.locator('body').textContent()).replace(/\s+/g, ' ');
+  for (const f of FACTS) assert.ok(text.includes(f), `missing: ${f}`);
+  assert.equal(await page.locator('a[href="mailto:jimhilesmail@yahoo.com"]').count(), 1);
+  assert.equal(await page.locator('a[href="#rsvp"]').first().isVisible(), true);
+});
+
+await check('every field has a visible label', async (page) => {
+  await page.goto(url);
+  const bad = await page.evaluate(() => [...document.querySelectorAll('#rsvp-form input')]
+    .filter((i) => !i.closest('.hp'))
+    .filter((i) => !i.labels.length || !i.labels[0].offsetParent).map((i) => i.name));
+  assert.deepEqual(bad, []);
+  assert.equal(await page.getByLabel(/Head count/).inputValue(), '1');
+  assert.equal(await page.getByLabel('Entering the decorating contest?').isChecked(), false);
+  await page.getByText('Only used for event updates').waitFor();
+});
+
+await check('keyboard reaches every field in order', async (page) => {
+  await page.goto(url);
+  await page.getByLabel('Name', { exact: true }).focus();
+  const order = [];
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press('Tab');
+    order.push(await page.evaluate(() => document.activeElement.name || document.activeElement.textContent.trim()));
+  }
+  assert.deepEqual(order, ['headcount', 'contact', 'contest', 'Send RSVP']);
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Space');
+  assert.equal(await page.getByLabel('Entering the decorating contest?').isChecked(), true);
+});
+
+await check('one tap sends one RSVP and shows the success text', async (page) => {
+  const requests = await stub(page, { ok: true }, 600);
+  await page.goto(url);
+  await fill(page);
+  await page.getByLabel('Entering the decorating contest?').check();
+  const button = page.getByRole('button', { name: 'Send RSVP' });
+  await button.click();
+  assert.equal(await button.isDisabled(), true);
+  await button.click({ force: true }).catch(() => {});
+  await page.getByText(SUCCESS, { exact: true }).waitFor();
+  assert.equal(requests.length, 1);
+  const sent = new URLSearchParams(requests[0]);
+  assert.equal(sent.get('name'), 'Test Person');
+  assert.equal(sent.get('headcount'), '3');
+  assert.equal(sent.get('contest'), 'yes');
+  assert.equal(sent.get('website'), '');
+  assert.ok(sent.get('rid').length >= 8);
+});
+
+await check('server error says what to fix and keeps typed values', async (page) => {
+  await stub(page, { ok: false, field: 'headcount', error: 'Head count must be a whole number from 1 to 20.' });
+  await page.goto(url);
+  await fill(page);
+  await page.getByRole('button', { name: 'Send RSVP' }).click();
+  await page.getByText('Head count must be a whole number from 1 to 20.').waitFor();
+  assert.equal(await page.getByLabel('Name', { exact: true }).inputValue(), 'Test Person');
+  assert.equal(await page.getByLabel(/Head count/).getAttribute('aria-invalid'), 'true');
+  assert.equal(await page.getByRole('button', { name: 'Send RSVP' }).isEnabled(), true);
+});
+
+await check('browser blocks bad input before sending', async (page) => {
+  const requests = await stub(page, { ok: true });
+  await page.goto(url);
+  await page.getByLabel(/Head count/).fill('2.5');
+  await page.getByRole('button', { name: 'Send RSVP' }).click();
+  await page.getByText('Please enter your name.').waitFor();
+  await page.getByLabel('Name', { exact: true }).fill('   ');
+  await page.getByRole('button', { name: 'Send RSVP' }).click();
+  await page.getByText('Please enter your name.').waitFor();
+  await page.getByLabel('Name', { exact: true }).fill('Ann');
+  await page.getByRole('button', { name: 'Send RSVP' }).click();
+  await page.getByText('Head count must be a whole number from 1 to 20.').waitFor();
+  assert.equal(requests.length, 0);
+});
+
+await check('network failure keeps the form usable', async (page) => {
+  await page.route('**/macros/s/**', (route) => route.abort());
+  await page.goto(url);
+  await fill(page);
+  await page.getByRole('button', { name: 'Send RSVP' }).click();
+  await page.getByText(/couldn't send/i).waitFor();
+  assert.equal(await page.getByLabel('Name', { exact: true }).inputValue(), 'Test Person');
+  assert.equal(await page.getByRole('button', { name: 'Send RSVP' }).isEnabled(), true);
+});
+
+await browser.close();
+console.log(failures ? `${failures} failed` : 'all passed');
+process.exit(failures ? 1 : 0);

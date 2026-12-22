@@ -1,3 +1,122 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Walk and Roll Lakoya 2026</title></head>
-<body><h1>Walk and Roll Lakoya 2026</h1><p>Saturday, December 26, 2026, 9:00 a.m., Vivaldi Court. RSVP page coming soon.</p></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walk and Roll Lakoya 2026</title>
+<meta name="description" content="Saturday, December 26, 2026, 9:00 a.m. on Vivaldi Court. As many laps as you want around the Lakoya circle. Please RSVP with your head count.">
+<meta property="og:title" content="Walk and Roll Lakoya 2026">
+<meta property="og:description" content="Saturday, December 26, 2026, 9:00 a.m. on Vivaldi Court. Please RSVP with your head count.">
+<meta property="og:image" content="https://lakoyawalkandroll.com/assets/scene.jpg">
+<meta name="theme-color" content="#FCF4EA">
+<link rel="icon" href="assets/gift.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:ital,wght@1,600;1,700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="frame">
+
+  <header>
+    <img class="garland" src="assets/garland.jpg" alt="" width="973" height="232">
+    <h1>
+      <span class="title">Walk and Roll</span>
+      <span class="place">Lakoya</span>
+      <span class="year">2026</span>
+    </h1>
+    <p class="tagline">As many laps as you want</p>
+
+    <div class="when">
+      <p class="date">
+        <span class="day">Saturday,</span>
+        <span class="big">December 26,</span>
+        <span class="day">2026</span>
+      </p>
+      <p class="where">
+        <span class="time">9:00 a.m. start</span>
+        <span class="court">Vivaldi Court</span>
+      </p>
+    </div>
+
+    <a class="ribbon" href="#rsvp">RSVP</a>
+  </header>
+
+  <img class="scene" src="assets/scene.jpg" alt="A runner, a child on a scooter, a cyclist and a roller skater in Santa hats between two palm trees strung with lights" width="973" height="370">
+
+  <main>
+    <section>
+      <h2>What it is</h2>
+      <p>As many laps as you want around the Lakoya circle.</p>
+      <p class="caps">Jog, walk, bike, roller skate, anything without a motor</p>
+    </section>
+
+    <img class="bow" src="assets/bow.jpg" alt="" width="86" height="60">
+
+    <section>
+      <h2>Win a prize</h2>
+      <p>Best decorated wagon, bike, costume, roller skates or otherwise.</p>
+    </section>
+
+    <img class="bow" src="assets/bow.jpg" alt="" width="86" height="60">
+
+    <section class="provide">
+      <img class="gift" src="assets/gift.jpg" alt="" width="110" height="108">
+      <h2>We provide</h2>
+      <ul>
+        <li>Starting line</li>
+        <li>Water</li>
+        <li>Beverages and snacks at the refreshment tent</li>
+      </ul>
+    </section>
+
+    <section id="rsvp" class="rsvp" tabindex="-1">
+      <h2 class="banner">Please RSVP and provide your head count</h2>
+
+      <form id="rsvp-form" action="https://script.google.com/macros/s/PENDING/exec" method="post" novalidate>
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" name="name" type="text" required maxlength="100" autocomplete="name" aria-describedby="name-error">
+          <p class="error" id="name-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="headcount">Head count <span class="hint" id="headcount-hint">(including you)</span></label>
+          <input id="headcount" name="headcount" type="number" required min="1" max="20" step="1" value="1" inputmode="numeric" aria-describedby="headcount-hint headcount-error">
+          <p class="error" id="headcount-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="contact">Email or phone <span class="hint">(optional)</span></label>
+          <p class="hint" id="contact-hint">Only used for event updates</p>
+          <input id="contact" name="contact" type="text" maxlength="200" autocomplete="email" aria-describedby="contact-hint contact-error">
+          <p class="error" id="contact-error" hidden></p>
+        </div>
+
+        <div class="field check">
+          <input id="contest" name="contest" type="checkbox" value="yes">
+          <label for="contest">Entering the decorating contest?</label>
+        </div>
+
+        <div class="hp" aria-hidden="true">
+          <label for="website">Leave this empty</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+
+        <button type="submit">Send RSVP</button>
+        <p class="status" id="form-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <p class="done" id="rsvp-done" tabindex="-1" hidden>Thanks, you're on the list. See you Saturday, December 26 at 9:00 a.m. on Vivaldi Court.</p>
+    </section>
+
+    <section class="questions">
+      <h2>Questions?</h2>
+      <p>Jim Hiles<br><a href="mailto:jimhilesmail@yahoo.com">jimhilesmail@yahoo.com</a></p>
+    </section>
+  </main>
+
+</div>
+<script src="rsvp.js"></script>
+</body>
+</html>
