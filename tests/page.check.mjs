@@ -368,6 +368,22 @@ await check('open introduction, sage planner and prize ornament', async page => 
   await page.waitForFunction(() => getComputedStyle(document.querySelector('.distance')).opacity === '1');
 });
 
+await check('four labeled amenities load in two or four columns', async page => {
+  for (const width of [320, 375, 1280]) {
+    await page.setViewportSize({width, height: 900});
+    await page.goto(url);
+    const pictures = page.locator('.provided img');
+    assert.equal(await pictures.count(), 4);
+    await pictures.evaluateAll(els => Promise.all(els.map(el => el.decode())));
+    assert.ok(await pictures.evaluateAll(els => els.every(e => e.alt === '' && e.naturalWidth >= 160)));
+    await page.evaluate(() => document.fonts.ready);
+    const rows = await page.locator('.provided li').evaluateAll(els =>
+      new Set(els.map(e => e.offsetTop)).size);
+    assert.equal(rows, width < 640 ? 2 : 1);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+  }
+});
+
 await browser.close();
 console.log(failures ? `${failures} failed` : 'all passed');
 process.exit(failures ? 1 : 0);
