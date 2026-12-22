@@ -9,7 +9,7 @@ vm.runInContext(readFileSync(new URL('../apps-script/Code.gs', import.meta.url),
 const v = (p) => JSON.parse(JSON.stringify(ctx.validateRsvp(p)));
 
 test('valid RSVP is trimmed and typed', () => {
-  assert.deepEqual(v({ name: ' Ann ', headcount: '3' }), { ok: true, row: ['Ann', 3, '', false] });
+  assert.deepEqual(v({ name: ' Ann ', headcount: '3' }), { ok: true, row: ["'Ann", 3, '', false] });
 });
 
 test('contest checkbox maps to true', () => {
@@ -40,6 +40,14 @@ test('values that start like a formula are stored as text', () => {
   assert.equal(r.row[2], "'+1 555 0100");
   assert.equal(v({ name: '@x', headcount: '1' }).row[0], "'@x");
   assert.equal(v({ name: '-x', headcount: '1' }).row[0], "'-x");
+});
+
+test('names and contacts the sheet would reformat are stored as typed', () => {
+  // appendRow parses strings: 07700900123 loses its zero, TRUE becomes a checkbox, 12/26 a date.
+  for (const s of ['07700900123', 'TRUE', '12/26', '1e5', '2395550100']) {
+    assert.equal(v({ name: s, headcount: '1', contact: s }).row[0], "'" + s);
+    assert.equal(v({ name: 'Ann', headcount: '1', contact: s }).row[2], "'" + s);
+  }
 });
 
 test('every rejection says what to fix', () => {

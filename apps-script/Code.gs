@@ -10,9 +10,10 @@ function text_(value) {
   return String(value == null ? '' : value).trim();
 }
 
-// Sheets runs a cell that starts with = + - @ as a formula. A leading ' keeps it text.
+// appendRow parses strings like typed input: = + - @ become formulas, 07700900123 loses
+// its zero, TRUE and 12/26 change type. A leading ' stores the text exactly as typed.
 function safe_(s) {
-  return /^[=+\-@]/.test(s) ? "'" + s : s;
+  return s ? "'" + s : s;
 }
 
 function validateRsvp(p) {
