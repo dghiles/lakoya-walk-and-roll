@@ -18,8 +18,10 @@ const FACTS = [
   'As many laps as you want around the Lakoya circle',
   'Or just come say hi',
   'We welcome all friends and family of Lakoya',
+  '20 laps is a marathon',
+  'Decorate your wagon, bike, costume or roller skates',
+  'check the decorating contest box when you RSVP',
   'Best decorated wagon, bike, costume, roller skates or otherwise',
-  'Starting line', 'Water', 'Beverages and snacks at the refreshment tent',
   'Jim Hiles', 'hello@lakoyawalkandroll.com',
 ];
 
@@ -62,6 +64,11 @@ await check('event facts appear verbatim', async (page) => {
   const activities = await page.locator('ul.activities li').allTextContents();
   assert.deepEqual(activities.map((s) => s.trim()), ['Walk', 'Run', 'Jog', 'Bike', 'Roller skate', 'Anything without a motor']);
   assert.equal(await page.locator('.card').count(), 3);
+  const provided = await page.locator('ul.provided li').allTextContents();
+  assert.deepEqual(provided.map((s) => s.trim()), ['Starting line', 'Water', 'Snacks', 'Refreshment table']);
+  assert.ok(!/tent|beverage/i.test(text), 'old tent/beverages wording still on the page');
+  const placeColor = await page.locator('h1 .place').evaluate((el) => getComputedStyle(el).color);
+  assert.equal(placeColor, 'rgb(163, 32, 27)', 'Lakoya should be red');
   const map = page.getByRole('link', { name: /Google Maps/ });
   assert.equal(await map.getAttribute('href'), MAP);
   assert.equal(await map.isVisible(), true);
