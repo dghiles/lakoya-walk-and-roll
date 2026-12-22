@@ -21,6 +21,29 @@
   form.addEventListener('input', function () { rid = newId(); });
   form.addEventListener('change', function () { rid = newId(); });
   var sending = false;
+  var count = form.elements.headcount;
+  var steps = form.querySelectorAll('.stepper button');
+  function syncSteps() {
+    if (steps.length !== 2) return;
+    steps[0].setAttribute('aria-disabled', String(count.valueAsNumber <= Number(count.min)));
+    steps[1].setAttribute('aria-disabled', String(count.valueAsNumber >= Number(count.max)));
+  }
+  steps.forEach(function (control, i) {
+    control.hidden = false;
+    control.addEventListener('click', function () {
+      if (sending || control.getAttribute('aria-disabled') === 'true') return;
+      var previous = count.value;
+      if (!count.value) count.value = count.min;
+      else if (i) count.stepUp();
+      else count.stepDown();
+      if (count.value !== previous) {
+        count.dispatchEvent(new Event('input', {bubbles:true}));
+      }
+    });
+  });
+  count.addEventListener('input', syncSteps);
+  window.addEventListener('pageshow', syncSteps);
+  syncSteps();
 
   function value(name) { return form.elements[name].value.trim(); }
 

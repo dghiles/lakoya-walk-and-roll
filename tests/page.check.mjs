@@ -170,11 +170,15 @@ await check('keyboard reaches every field in order', async (page) => {
   await page.goto(url);
   await page.getByLabel('Name', { exact: true }).focus();
   const order = [];
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 6; i++) {
     await page.keyboard.press('Tab');
-    order.push(await page.evaluate(() => document.activeElement.name || document.activeElement.textContent.trim()));
+    order.push(await page.evaluate(() => {
+      const el = document.activeElement;
+      return el.name || el.getAttribute('aria-label') || el.textContent.trim();
+    }));
   }
-  assert.deepEqual(order, ['headcount', 'contact', 'contest', 'Send RSVP']);
+  assert.deepEqual(order, ['Remove one guest', 'headcount', 'Add one guest',
+    'contact', 'contest', 'Send RSVP']);
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Space');
   assert.equal(await page.getByLabel('Entering the decorating contest?').isChecked(), true);
@@ -267,7 +271,7 @@ await check('a changed RSVP after a failed send gets a new request id', async (p
   await fill(page);
   await page.getByRole('button', { name: 'Send RSVP' }).click();
   await page.getByText(/couldn't send/i).waitFor();
-  await page.getByLabel(/Head count/).fill('5');
+  await page.getByRole('button', {name:'Add one guest'}).click();
   await page.getByRole('button', { name: 'Send RSVP' }).click();
   await page.getByText(SUCCESS, { exact: true }).waitFor();
   assert.equal(sent.length, 2);
@@ -382,6 +386,30 @@ await check('four labeled amenities load in two or four columns', async page => 
     assert.equal(rows, width < 640 ? 2 : 1);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
   }
+});
+
+await check('stepper respects bounds and sends only on submit', async page => {
+  const requests = await stub(page, {ok:true});
+  await page.goto(url);
+  assert.equal(await page.locator('.stepper button').count(), 2);
+  const count = page.locator('#headcount');
+  const minus = page.getByRole('button', {name:'Remove one guest'});
+  const plus = page.getByRole('button', {name:'Add one guest'});
+  assert.equal(await minus.getAttribute('aria-disabled'), 'true');
+  await plus.click();
+  assert.equal(await count.inputValue(), '2');
+  await minus.click();
+  assert.equal(await count.inputValue(), '1');
+  await count.fill('19');
+  await plus.press('Space');
+  assert.equal(await count.inputValue(), '20');
+  assert.equal(await plus.getAttribute('aria-disabled'), 'true');
+  assert.equal(requests.length, 0);
+  await page.locator('#name').fill('Test Person');
+  await page.locator('#rsvp-form button[type=submit]').click();
+  await page.locator('#rsvp-done').waitFor();
+  assert.equal(requests.length, 1);
+  assert.equal(new URLSearchParams(requests[0]).get('headcount'), '20');
 });
 
 await browser.close();

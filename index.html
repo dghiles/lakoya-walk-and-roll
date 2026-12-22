@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:ital,wght@1,600;1,700&display=swap">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <div class="frame">
@@ -113,9 +113,10 @@
     </section>
 
     <section id="rsvp" class="rsvp" tabindex="-1">
-      <h2 class="banner">Please RSVP and provide your head count</h2>
+      <h2 id="reply-title">Please RSVP and provide your head count</h2>
 
       <form id="rsvp-form" action="https://script.google.com/macros/s/AKfycbySkEflmDQ_U5kPH5zXnZG4YWZ9HCwDZww400KY4Kg3YfCjGPqCDYwVmVaAbNAw0kyRow/exec" method="post" novalidate>
+        <p class="welcome">We’d love to see you there.</p>
         <div class="field">
           <label for="name">Name</label>
           <input id="name" name="name" type="text" required maxlength="100" autocomplete="name" aria-describedby="name-error">
@@ -124,7 +125,11 @@
 
         <div class="field">
           <label for="headcount">Head count <span class="hint" id="headcount-hint">(including you)</span></label>
-          <input id="headcount" name="headcount" type="number" required min="1" max="20" step="1" value="1" inputmode="numeric" aria-describedby="headcount-hint headcount-error">
+          <div class="stepper">
+            <button type="button" aria-label="Remove one guest" hidden>−</button>
+            <input id="headcount" name="headcount" type="number" required min="1" max="20" step="1" value="1" inputmode="numeric" aria-describedby="headcount-hint headcount-error">
+            <button type="button" aria-label="Add one guest" hidden>+</button>
+          </div>
           <p class="error" id="headcount-error" hidden></p>
         </div>
 
@@ -167,7 +172,7 @@
   </main>
 
 </div>
-<script src="rsvp.js?v=3"></script>
+<script src="rsvp.js?v=4"></script>
 <script src="motion.js?v=3"></script>
 </body>
 </html>
