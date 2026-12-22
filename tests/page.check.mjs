@@ -433,6 +433,42 @@ await check('stepper announces the new guest count', async page => {
   assert.equal((await live.textContent()).trim(), '1 guest');
 });
 
+await check('ribbon heading, approved greetings, matching panels', async page => {
+  await page.setViewportSize({width:320, height:800});
+  await page.goto(url);
+  const h = page.locator('#rsvp h2');
+  assert.equal(await h.innerText(), 'Please RSVP and provide your head count');
+  assert.equal(await h.evaluate(e => getComputedStyle(e).backgroundColor), 'rgb(46, 86, 49)');
+  assert.ok(await h.evaluate(e => e.getBoundingClientRect().height) < 90, 'ribbon heading too tall at 320px');
+  assert.equal(await page.locator('.welcome').count(), 0);
+  assert.equal(await page.locator('.done').evaluate(e => getComputedStyle(e).borderTopStyle), 'double');
+  assert.equal(await page.locator('#form-status').evaluate(e => e.getBoundingClientRect().height), 0);
+  const minus = page.getByRole('button', {name:'Remove one guest'});
+  assert.equal(await minus.getAttribute('aria-disabled'), 'true');
+  assert.equal(await minus.evaluate(e => getComputedStyle(e).opacity), '1');
+  assert.equal(await minus.evaluate(e => getComputedStyle(e).borderTopColor), 'rgb(46, 86, 49)');
+});
+
+await check('a typed head count after a failed send gets a new request id', async (page) => {
+  const sent = [];
+  let fail = true;
+  await page.route('**/macros/s/**', async (route) => {
+    sent.push(new URLSearchParams(route.request().postData()).get('rid'));
+    if (fail) { fail = false; return route.abort(); }
+    await route.fulfill({ status: 200, contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' });
+  });
+  await page.goto(url);
+  await fill(page);
+  await page.getByRole('button', { name: 'Send RSVP' }).click();
+  await page.getByText(/couldn't send/i).waitFor();
+  await page.getByLabel(/Head count/).fill('5');
+  await page.getByRole('button', { name: 'Send RSVP' }).click();
+  await page.getByText(SUCCESS, { exact: true }).waitFor();
+  assert.equal(sent.length, 2);
+  assert.notEqual(sent[0], sent[1]);
+});
+
 await browser.close();
 console.log(failures ? `${failures} failed` : 'all passed');
 process.exit(failures ? 1 : 0);
