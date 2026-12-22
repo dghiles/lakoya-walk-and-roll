@@ -57,7 +57,6 @@ header { text-align: center; }
 .kicker { margin: 0.25rem 0 0; }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.at { display: block; font-size: var(--small); }
 .map {
   display: inline-block;
   margin-top: 0.8rem;
@@ -108,8 +107,10 @@ h1 span { display: block; }
 .when p { margin: 0; }
 .when span { display: block; }
 .date { border-right: 1.5px solid var(--red); padding-right: 0.5rem; }
+.where { padding-left: 0.5rem; }
+.when .big { margin: 0.15rem 0; }
+.when .day, .when .time { white-space: nowrap; font-size: clamp(0.72rem, 3.3vw, var(--caps-size)); letter-spacing: 0.1em; }
 .big { font: italic 700 clamp(1.3rem, 6vw, 2.1rem)/1.15 var(--display); color: var(--red); white-space: nowrap; }
-.court { font: var(--accent); }
 
 .ribbon, .banner {
   display: block;

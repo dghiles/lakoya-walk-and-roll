@@ -134,6 +134,18 @@ await check('fonts follow the type scale', async (page) => {
   assert.deepEqual(bad, []);
 });
 
+await check('date and place columns line up', async (page) => {
+  for (const width of [320, 375, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(url);
+    await page.evaluate(() => document.fonts.ready);
+    const rows = await page.evaluate(() => ['.date', '.where'].map((c) =>
+      [...document.querySelectorAll(c + ' > span')].map((s) => Math.round(s.getBoundingClientRect().top))));
+    assert.equal(rows[0].length, 3); assert.equal(rows[1].length, 3);
+    rows[0].forEach((t, i) => assert.ok(Math.abs(t - rows[1][i]) <= 2, `${width}px row ${i}: ${rows[0]} vs ${rows[1]}`));
+  }
+});
+
 await check('every field has a visible label', async (page) => {
   await page.goto(url);
   const bad = await page.evaluate(() => [...document.querySelectorAll('#rsvp-form input')]
