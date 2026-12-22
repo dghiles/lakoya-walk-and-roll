@@ -67,7 +67,6 @@ header { text-align: center; }
 .marathon { font-weight: 600; color: var(--green); }
 .marathon span { display: block; }
 .how { font-size: var(--small); color: #4E5F50; margin-top: 0.6rem; }
-.hi { font: var(--accent); color: var(--red); margin-top: 0.6rem; }
 
 h1 { margin: 0.25rem 0 0; font-weight: 400; line-height: 1; }
 h1 span { display: block; }
@@ -151,21 +150,36 @@ section p { margin: 0.3rem 0; }
 }
 .card h2 { margin-top: 0.2rem; }
 
-.activities {
-  list-style: none;
-  padding: 0;
-  margin: 0.8rem 0 0.4rem;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.15rem 0.5rem;
+.lead { max-width: 30rem; margin: 0.3rem auto 0; }
+
+.details { max-width: 30rem; margin: 0.9rem auto 0; text-align: left; }
+.details > div {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  gap: 0.75rem;
+  align-items: baseline;
+  padding: 0.6rem 0;
+  border-top: 1px dashed rgba(46, 86, 49, 0.35);
 }
-.activities li {
-  color: var(--green);
-  font: var(--accent);
+.details dt {
+  font-size: var(--caps-size);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--red);
+  white-space: nowrap;
 }
-.activities li:not(.wide):not(:nth-last-child(2))::after { content: "\00B7"; color: var(--red); margin-left: 0.5rem; font-style: normal; }
-.activities .wide { flex-basis: 100%; }
+.details dd { margin: 0; text-align: left; }
+@media (max-width: 30rem) {
+  .details > div { grid-template-columns: 1fr; gap: 0.1rem; }
+}
+
+.activities { list-style: none; padding: 0; margin: 0; }
+.activities li { display: inline; }
+.activities li:not(:first-child) { text-transform: lowercase; }
+.activities li:not(.wide):not(:nth-last-child(2))::after { content: ", "; }
+.activities .wide::before { content: " or "; }
+.activities .wide::after { content: "."; }
 
 .bow { margin: 0 auto; width: 56px; }
 

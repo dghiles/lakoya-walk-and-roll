@@ -17,7 +17,8 @@ const FACTS = [
   '“Walk and Roll” Lakoya 2026', 'Saturday, December 26, 2026', '9:00 a.m. start',
   'Start: Costa Circle at Vivaldi Court',
   'As many laps as you want around the Lakoya circle',
-  'Or just come say hi',
+  'Do one lap or twenty, at your own pace',
+  'Come say hi at the refreshment table',
   'We welcome all friends and family of Lakoya',
   '20 laps is a marathon',
   'One lap is about 1.3 miles',
@@ -144,6 +145,14 @@ await check('date and place columns line up', async (page) => {
     assert.equal(rows[0].length, 3); assert.equal(rows[1].length, 3);
     rows[0].forEach((t, i) => assert.ok(Math.abs(t - rows[1][i]) <= 2, `${width}px row ${i}: ${rows[0]} vs ${rows[1]}`));
   }
+});
+
+await check('what it is card uses labeled rows', async (page) => {
+  await page.goto(url);
+  const labels = await page.locator('.card dl.details dt').allTextContents();
+  assert.deepEqual(labels.map((s) => s.trim()), ['How', 'Who', 'Just visiting']);
+  const align = await page.locator('.card dl.details dd').first().evaluate((el) => getComputedStyle(el).textAlign);
+  assert.equal(align, 'left');
 });
 
 await check('every field has a visible label', async (page) => {
