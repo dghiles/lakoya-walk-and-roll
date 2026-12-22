@@ -11,9 +11,15 @@
     contact: 'Please shorten the email or phone to 200 characters or fewer.',
     network: "We couldn't send your RSVP. Check your connection and tap Send RSVP again."
   };
-  // One id per visit: a retry after a lost reply is not counted twice.
-  var rid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
-    : Date.now().toString(36) + Math.random().toString(36).slice(2);
+  // Same answers keep the same id, so a retry after a lost reply is not counted twice.
+  // Any edit gets a new id, so a corrected RSVP is saved, not dropped as a repeat.
+  function newId() {
+    return (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+      : Date.now().toString(36) + Math.random().toString(36).slice(2);
+  }
+  var rid = newId();
+  form.addEventListener('input', function () { rid = newId(); });
+  form.addEventListener('change', function () { rid = newId(); });
   var sending = false;
 
   function value(name) { return form.elements[name].value.trim(); }
@@ -76,7 +82,7 @@
     body.set('headcount', value('headcount'));
     body.set('contact', value('contact'));
     body.set('contest', form.elements.contest.checked ? 'yes' : '');
-    body.set('website', form.elements.website.value);
+    body.set('website', form.elements.hp_check.value); // server reads the trap as "website"
     body.set('rid', rid);
 
     var controller = window.AbortController ? new AbortController() : null;

@@ -138,6 +138,54 @@ await check('browser blocks bad input before sending', async (page) => {
   assert.equal(requests.length, 0);
 });
 
+await check('spam trap field is not one autofill would fill', async (page) => {
+  await page.goto(url);
+  const trap = await page.evaluate(() => {
+    const i = document.querySelector('.hp input');
+    return { name: i.name, id: i.id, ac: i.getAttribute('autocomplete') };
+  });
+  assert.ok(!/web|url|site|name|mail|phone|tel|address|company|org/i.test(trap.name + trap.id), JSON.stringify(trap));
+  assert.equal(trap.ac, 'off');
+});
+
+await check('a changed RSVP after a failed send gets a new request id', async (page) => {
+  const sent = [];
+  let fail = true;
+  await page.route('**/macros/s/**', async (route) => {
+    sent.push(new URLSearchParams(route.request().postData()).get('rid'));
+    if (fail) { fail = false; return route.abort(); }
+    await route.fulfill({ status: 200, contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' });
+  });
+  await page.goto(url);
+  await fill(page);
+  await page.getByRole('button', { name: 'Send RSVP' }).click();
+  await page.getByText(/couldn't send/i).waitFor();
+  await page.getByLabel(/Head count/).fill('5');
+  await page.getByRole('button', { name: 'Send RSVP' }).click();
+  await page.getByText(SUCCESS, { exact: true }).waitFor();
+  assert.equal(sent.length, 2);
+  assert.notEqual(sent[0], sent[1]);
+});
+
+await check('an unchanged retry keeps the same request id', async (page) => {
+  const sent = [];
+  let fail = true;
+  await page.route('**/macros/s/**', async (route) => {
+    sent.push(new URLSearchParams(route.request().postData()).get('rid'));
+    if (fail) { fail = false; return route.abort(); }
+    await route.fulfill({ status: 200, contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' });
+  });
+  await page.goto(url);
+  await fill(page);
+  await page.getByRole('button', { name: 'Send RSVP' }).click();
+  await page.getByText(/couldn't send/i).waitFor();
+  await page.getByRole('button', { name: 'Send RSVP' }).click();
+  await page.getByText(SUCCESS, { exact: true }).waitFor();
+  assert.equal(sent[0], sent[1]);
+});
+
 await check('network failure keeps the form usable', async (page) => {
   await page.route('**/macros/s/**', (route) => route.abort());
   await page.goto(url);
