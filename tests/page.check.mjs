@@ -412,6 +412,17 @@ await check('stepper respects bounds and sends only on submit', async page => {
   assert.equal(new URLSearchParams(requests[0]).get('headcount'), '20');
 });
 
+await check('farewell follows contact and fits a narrow screen', async page => {
+  await page.setViewportSize({width:320,height:800});
+  await page.goto(url);
+  assert.equal(await page.locator('main + footer.farewell').count(), 1);
+  const art = page.locator('.farewell img');
+  await art.evaluate(el => el.decode());
+  assert.equal(await art.getAttribute('alt'), '');
+  assert.match(await page.locator('.farewell').innerText(), /See you on the circle!/);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+});
+
 await browser.close();
 console.log(failures ? `${failures} failed` : 'all passed');
 process.exit(failures ? 1 : 0);
