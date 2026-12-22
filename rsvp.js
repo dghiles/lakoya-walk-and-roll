@@ -23,6 +23,7 @@
   var sending = false;
   var count = form.elements.headcount;
   var steps = form.querySelectorAll('.stepper button');
+  var spoken = form.querySelector('.stepper [aria-live]');
   function syncSteps() {
     if (steps.length !== 2) return;
     steps[0].setAttribute('aria-disabled', String(count.valueAsNumber <= Number(count.min)));
@@ -38,6 +39,7 @@
       else count.stepDown();
       if (count.value !== previous) {
         count.dispatchEvent(new Event('input', {bubbles:true}));
+        spoken.textContent = count.value + (count.value === '1' ? ' guest' : ' guests');
       }
     });
   });

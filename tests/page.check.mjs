@@ -423,6 +423,16 @@ await check('farewell follows contact and fits a narrow screen', async page => {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
 });
 
+await check('stepper announces the new guest count', async page => {
+  await page.goto(url);
+  const live = page.locator('.stepper [aria-live="polite"]');
+  assert.equal(await live.count(), 1);
+  await page.getByRole('button', {name:'Add one guest'}).press('Enter');
+  assert.equal((await live.textContent()).trim(), '2 guests');
+  await page.getByRole('button', {name:'Remove one guest'}).click();
+  assert.equal((await live.textContent()).trim(), '1 guest');
+});
+
 await browser.close();
 console.log(failures ? `${failures} failed` : 'all passed');
 process.exit(failures ? 1 : 0);

@@ -129,6 +129,7 @@
             <button type="button" aria-label="Remove one guest" hidden>−</button>
             <input id="headcount" name="headcount" type="number" required min="1" max="20" step="1" value="1" inputmode="numeric" aria-describedby="headcount-hint headcount-error">
             <button type="button" aria-label="Add one guest" hidden>+</button>
+            <span class="sr" aria-live="polite"></span>
           </div>
           <p class="error" id="headcount-error" hidden></p>
         </div>
@@ -177,7 +178,7 @@
   </footer>
 
 </div>
-<script src="rsvp.js?v=4"></script>
+<script src="rsvp.js?v=5"></script>
 <script src="motion.js?v=3"></script>
 </body>
 </html>
