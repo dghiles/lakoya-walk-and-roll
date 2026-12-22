@@ -7,6 +7,24 @@
   --line: #B8322A;
   --serif: "EB Garamond", Georgia, serif;
   --display: "Playfair Display", Georgia, serif;
+  /* Type scale: four roles, used everywhere.
+     display: headings, title, date, buttons (Playfair italic 700)
+     accent:  emphasized lines (Garamond italic 500, 1.35rem)
+     caps:    small labels (Garamond 600 caps, 0.95rem)
+     small:   notes and hints (Garamond 1.1rem) */
+  --accent: italic 500 1.35rem/1.35 var(--serif);
+  --caps-size: 0.95rem;
+  --small: 1.1rem;
+}
+
+.kicker, .tagline, .day, .time, .cal-label, .planner label {
+  font-family: var(--serif);
+  font-size: var(--caps-size);
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--green);
 }
 
 * { box-sizing: border-box; }
@@ -36,17 +54,10 @@ header { text-align: center; }
 
 .garland { width: calc(100% + 2.5rem); max-width: none; margin: 0 -1.25rem; }
 
-.kicker {
-  margin: 0.25rem 0 0;
-  font-size: 0.85rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--green);
-}
+.kicker { margin: 0.25rem 0 0; }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.at { display: block; font-size: 1rem; }
+.at { display: block; font-size: var(--small); }
 .map {
   display: inline-block;
   margin-top: 0.8rem;
@@ -56,8 +67,8 @@ header { text-align: center; }
 }
 .marathon { font-weight: 600; color: var(--green); }
 .marathon span { display: block; }
-.how { font-size: 1.15rem; color: #4E5F50; margin-top: 0.6rem; }
-.hi { font-style: italic; font-size: 1.3rem; color: var(--red); margin-top: 0.6rem; }
+.how { font-size: var(--small); color: #4E5F50; margin-top: 0.6rem; }
+.hi { font: var(--accent); color: var(--red); margin-top: 0.6rem; }
 
 h1 { margin: 0.25rem 0 0; font-weight: 400; line-height: 1; }
 h1 span { display: block; }
@@ -69,8 +80,9 @@ h1 span { display: block; }
   margin: 0.6rem 0 0.4rem 0.45em;
 }
 .title {
-  font: italic 700 clamp(2.6rem, 13vw, 4.4rem)/1 var(--display);
+  font: italic 700 clamp(2.1rem, 11.4vw, 4.4rem)/1 var(--display);
   color: var(--red);
+  white-space: nowrap;
 }
 .year {
   display: flex !important;
@@ -83,14 +95,7 @@ h1 span { display: block; }
 }
 .year::before, .year::after { content: ""; flex: 1; border-top: 1.5px solid var(--green); }
 
-.tagline, .caps {
-  font-style: italic;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--green);
-}
-.tagline { margin: 1rem 0 1.25rem; font-size: 1.05rem; }
+.tagline { margin: 1rem 0 1.25rem; }
 
 .when {
   display: grid;
@@ -103,10 +108,8 @@ h1 span { display: block; }
 .when p { margin: 0; }
 .when span { display: block; }
 .date { border-right: 1.5px solid var(--red); padding-right: 0.5rem; }
-.day { letter-spacing: 0.2em; text-transform: uppercase; font-size: 0.95rem; font-weight: 500; }
-.big { font: italic 600 clamp(1.3rem, 6vw, 2.1rem)/1.15 var(--display); color: var(--red); white-space: nowrap; }
-.time { letter-spacing: 0.1em; text-transform: uppercase; font-size: 1rem; font-weight: 600; }
-.court { font-style: italic; font-size: 1.35rem; }
+.big { font: italic 700 clamp(1.3rem, 6vw, 2.1rem)/1.15 var(--display); color: var(--red); white-space: nowrap; }
+.court { font: var(--accent); }
 
 .ribbon, .banner {
   display: block;
@@ -119,8 +122,8 @@ h1 span { display: block; }
   margin: 1.25rem auto 0;
   max-width: 18rem;
   padding: 0.7rem 2rem;
-  font: italic 600 1.5rem/1.2 var(--display);
-  letter-spacing: 0.08em;
+  font: italic 700 1.5rem/1.2 var(--display);
+  letter-spacing: 0.04em;
   text-decoration: none;
 }
 .ribbon:hover, .ribbon:focus-visible { background: #24452A; }
@@ -136,7 +139,6 @@ h2 {
   color: var(--red);
 }
 section p { margin: 0.3rem 0; }
-.caps { font-size: 1rem; }
 
 .card {
   margin: 1.25rem 0 0;
@@ -159,10 +161,7 @@ section p { margin: 0.3rem 0; }
 }
 .activities li {
   color: var(--green);
-  font-weight: 600;
-  font-style: italic;
-  font-size: 1.35rem;
-  line-height: 1.3;
+  font: var(--accent);
 }
 .activities li:not(.wide):not(:nth-last-child(2))::after { content: "\00B7"; color: var(--red); margin-left: 0.5rem; font-style: normal; }
 .activities .wide { flex-basis: 100%; }
@@ -200,7 +199,7 @@ section p { margin: 0.3rem 0; }
 .banner {
   margin: 0 -0.5rem 1.25rem;
   padding: 0.8rem 2rem;
-  font: italic 500 1.3rem/1.3 var(--serif);
+  font: italic 700 1.35rem/1.3 var(--display);
 }
 
 form, .done {
@@ -213,7 +212,7 @@ form, .done {
 
 .field { margin-bottom: 1.1rem; }
 label { display: block; font-weight: 600; margin-bottom: 0.3rem; }
-.hint { font-weight: 400; font-style: italic; font-size: 1.1rem; color: #4E5F50; margin: 0 0 0.3rem; }
+.hint { font-weight: 400; font-style: italic; font-size: var(--small); color: #4E5F50; margin: 0 0 0.3rem; }
 
 input[type="text"], input[type="number"] {
   width: 100%;
@@ -239,7 +238,7 @@ input[aria-invalid="true"] { border-color: var(--red); }
   margin: 0.35rem 0 0;
   color: var(--red);
   font-weight: 600;
-  font-size: 1.05rem;
+  font-size: var(--small);
 }
 
 .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
@@ -250,7 +249,7 @@ button {
   border-radius: 4px;
   background: var(--red);
   color: #FFFBF5;
-  font: italic 600 1.35rem/1 var(--display);
+  font: italic 700 1.4rem/1 var(--display);
   padding: 0.9rem 1rem;
   cursor: pointer;
 }
@@ -260,7 +259,7 @@ button:disabled { opacity: 0.6; cursor: progress; }
 .status.sending { color: var(--green); }
 
 .done {
-  font: italic 500 1.35rem/1.4 var(--serif);
+  font: var(--accent);
   color: var(--green);
   text-align: center;
   outline: none;
@@ -269,7 +268,7 @@ button:disabled { opacity: 0.6; cursor: progress; }
 .questions a { color: var(--red); font-style: italic; overflow-wrap: anywhere; }
 
 .after { text-align: center; }
-.cal-label { margin: 1rem 0 0.4rem; font-size: 1rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--green); font-weight: 600; }
+.cal-label { margin: 1rem 0 0.4rem; }
 .cal { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin: 0; }
 .cal a {
   display: inline-block;
@@ -299,14 +298,7 @@ button:disabled { opacity: 0.6; cursor: progress; }
   padding-top: 0.9rem;
   border-top: 1px dashed rgba(46, 86, 49, 0.35);
 }
-.planner label {
-  display: block;
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--green);
-}
+.planner label { display: block; }
 #distance { display: block; margin-top: 0.2rem; color: var(--red); font: italic 700 1.7rem/1.2 var(--display); }
 #laps {
   --bike: var(--red) center / 74% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 30' fill='none' stroke='%23fffbf5' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'%3E%3Ccircle cx='8' cy='20' r='6'/%3E%3Ccircle cx='28' cy='20' r='6'/%3E%3Cpath d='M8 20l6-10h10l-7 10H8m9 0L12 6m-3 0h6m13 14L23 4h5'/%3E%3C/svg%3E");
@@ -331,7 +323,7 @@ button:disabled { opacity: 0.6; cursor: progress; }
   border-radius: 50%;
   background: var(--bike);
 }
-.ends { display: flex; justify-content: space-between; font-size: 1rem; color: var(--green); }
+.ends { display: flex; justify-content: space-between; font-size: var(--small); color: var(--green); }
 @media (forced-colors: active) { #laps { appearance: auto; } }
 
 .confetti {

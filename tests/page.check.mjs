@@ -14,7 +14,7 @@ const SUCCESS = "Thanks, you're on the list. See you Saturday, December 26 at 9:
 const MAP = 'https://www.google.com/maps/search/?api=1&query=Costa+Circle+%26+Vivaldi+Court%2C+Naples%2C+FL+34113';
 const FACTS = [
   'A Lakoya neighborhood event',
-  'Walk and Roll Lakoya 2026', 'Saturday, December 26, 2026', '9:00 a.m. start',
+  '“Walk and Roll” Lakoya 2026', 'Saturday, December 26, 2026', '9:00 a.m. start',
   'Start: Costa Circle at Vivaldi Court',
   'As many laps as you want around the Lakoya circle',
   'Or just come say hi',
@@ -54,6 +54,8 @@ await check('no sideways scroll at 375 px', async (page) => {
   await page.goto(url);
   const w = await page.evaluate(() => document.documentElement.scrollWidth);
   assert.ok(w <= 375, `scrollWidth ${w}`);
+  const t = await page.locator('h1 .title').evaluate((el) => [el.getBoundingClientRect().height, parseFloat(getComputedStyle(el).lineHeight)]);
+  assert.ok(t[0] < t[1] * 1.5, `title wraps: ${t}`);
 });
 
 await check('event facts appear verbatim', async (page) => {
@@ -113,6 +115,23 @@ await check('link preview uses the share card', async (page) => {
     i.src = 'assets/share.jpg';
   }));
   assert.deepEqual(size, [1200, 630]);
+});
+
+await check('fonts follow the type scale', async (page) => {
+  await page.goto(url);
+  const bad = await page.evaluate(() => {
+    const out = new Set();
+    for (const el of document.querySelectorAll('body *')) {
+      if (!el.childNodes.length || el.closest('.hp, script, style') || getComputedStyle(el).display === 'none') continue;
+      if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+      const c = getComputedStyle(el);
+      const fam = c.fontFamily.split(',')[0].replace(/"/g, '');
+      const key = fam === 'Playfair Display' ? `display ${c.fontStyle} ${c.fontWeight}` : `serif ${c.fontWeight}`;
+      if (!['display italic 700', 'serif 400', 'serif 500', 'serif 600'].includes(key)) out.add(key + ' <' + el.tagName.toLowerCase() + '.' + el.className + '>');
+    }
+    return [...out];
+  });
+  assert.deepEqual(bad, []);
 });
 
 await check('every field has a visible label', async (page) => {
