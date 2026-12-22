@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//lakoyawalkandroll.com//Walk and Roll Lakoya 2026//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:walk-and-roll-lakoya-2026@lakoyawalkandroll.com
+DTSTAMP:20261222T030000Z
+DTSTART:20261226T140000Z
+SUMMARY:Walk and Roll Lakoya 2026
+LOCATION:Costa Circle at Vivaldi Court\, Naples\, FL 34113
+DESCRIPTION:Walk\, run\, bike or roll as many laps as you want. lakoyawal
+ kandroll.com
+URL:https://lakoyawalkandroll.com/
+END:VEVENT
+END:VCALENDAR

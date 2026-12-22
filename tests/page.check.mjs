@@ -4,6 +4,7 @@
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT.replace(/^~/, process.env.HOME));
@@ -19,7 +20,8 @@ const FACTS = [
   'Or just come say hi',
   'We welcome all friends and family of Lakoya',
   '20 laps is a marathon',
-  'Decorate your wagon, bike, costume or roller skates',
+  'One lap is about 1.3 miles',
+  'Wear it or ride it on the circle',
   'check the decorating contest box when you RSVP',
   'Best decorated wagon, bike, costume, roller skates or otherwise',
   'Jim Hiles', 'hello@lakoyawalkandroll.com',
@@ -67,12 +69,48 @@ await check('event facts appear verbatim', async (page) => {
   const provided = await page.locator('ul.provided li').allTextContents();
   assert.deepEqual(provided.map((s) => s.trim()), ['Starting line', 'Water', 'Snacks', 'Refreshment table']);
   assert.ok(!/tent|beverage/i.test(text), 'old tent/beverages wording still on the page');
+  assert.ok(!text.includes('Decorate your wagon'), 'prize copy repeats itself');
   const placeColor = await page.locator('h1 .place').evaluate((el) => getComputedStyle(el).color);
   assert.equal(placeColor, 'rgb(163, 32, 27)', 'Lakoya should be red');
   const map = page.getByRole('link', { name: /Google Maps/ });
   assert.equal(await map.getAttribute('href'), MAP);
   assert.equal(await map.isVisible(), true);
   assert.equal(await page.locator('a[href="#rsvp"]').first().isVisible(), true);
+});
+
+await check('activities read as a list, not buttons', async (page) => {
+  await page.goto(url);
+  const looks = await page.locator('ul.activities li').evaluateAll((els) => els.map((el) => {
+    const c = getComputedStyle(el);
+    return [c.borderTopWidth, c.backgroundColor, c.color].join('|');
+  }));
+  assert.equal(new Set(looks).size, 1, 'activities styled differently: ' + [...new Set(looks)].join(' / '));
+  assert.ok(looks[0].startsWith('0px|rgba(0, 0, 0, 0)'), 'activities have a border or fill: ' + looks[0]);
+});
+
+await check('body text is large enough for phones', async (page) => {
+  await page.goto(url);
+  const px = await page.locator('main .card p').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  assert.ok(px >= 20.5, `body text ${px}px`);
+});
+
+await check('desktop layout uses about 820 px', async (page) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(url);
+  const w = await page.locator('.frame').evaluate((el) => el.getBoundingClientRect().width);
+  assert.ok(w >= 800 && w <= 850, `frame ${w}px`);
+});
+
+await check('link preview uses the share card', async (page) => {
+  await page.goto(url);
+  const og = await page.locator('meta[property="og:image"]').getAttribute('content');
+  assert.equal(og, 'https://lakoyawalkandroll.com/assets/share.jpg');
+  assert.equal(await page.locator('meta[name="twitter:card"]').getAttribute('content'), 'summary_large_image');
+  const size = await page.evaluate(() => new Promise((res) => {
+    const i = new Image(); i.onload = () => res([i.naturalWidth, i.naturalHeight]); i.onerror = () => res(null);
+    i.src = 'assets/share.jpg';
+  }));
+  assert.deepEqual(size, [1200, 630]);
 });
 
 await check('every field has a visible label', async (page) => {
@@ -117,6 +155,25 @@ await check('one tap sends one RSVP and shows the success text', async (page) =>
   assert.equal(sent.get('contest'), 'yes');
   assert.equal(sent.get('website'), '');
   assert.ok(sent.get('rid').length >= 8);
+});
+
+await check('after RSVP, guests can add the event to a calendar', async (page) => {
+  await stub(page, { ok: true });
+  await page.goto(url);
+  await fill(page);
+  await page.getByRole('button', { name: 'Send RSVP' }).click();
+  await page.getByText(SUCCESS, { exact: true }).waitFor();
+  const g = await page.getByRole('link', { name: /Google Calendar/ }).getAttribute('href');
+  const q = new URL(g).searchParams;
+  assert.equal(q.get('action'), 'TEMPLATE');
+  assert.equal(q.get('text'), 'Walk and Roll Lakoya 2026');
+  assert.equal(q.get('dates'), '20261226T140000Z/20261226T140000Z');
+  assert.ok(q.get('location').includes('Costa Circle'));
+  const ics = await page.getByRole('link', { name: /Apple or Outlook/ }).getAttribute('href');
+  assert.ok(!/^https?:/.test(ics), 'ics should be served from this site');
+  const body = readFileSync(new URL('../' + ics, import.meta.url), 'utf8');
+  assert.ok(body.includes('DTSTART:20261226T140000Z') && body.includes('SUMMARY:Walk and Roll Lakoya 2026'), body.slice(0, 200));
+  assert.ok(body.includes('\r\n'), 'ics lines must end in CRLF');
 });
 
 await check('server error says what to fix and keeps typed values', async (page) => {

@@ -94,7 +94,7 @@
         clearTimeout(timer);
         if (result.ok) {
           form.hidden = true;
-          done.hidden = false;
+          done.parentNode.hidden = false;
           done.focus();
           return;
         }
