@@ -358,6 +358,16 @@ await check('paper frame stays within the screen', async page => {
   }
 });
 
+await check('open introduction, sage planner and prize ornament', async page => {
+  await page.goto(url);
+  assert.equal(await page.locator('.intro').count(), 1);
+  assert.equal(await page.locator('.intro').evaluate(e => getComputedStyle(e).borderTopWidth), '0px');
+  assert.equal(await page.locator('.distance').evaluate(e => getComputedStyle(e).backgroundColor), 'rgb(232, 239, 225)');
+  assert.equal(await page.locator('.prize .bow').count(), 1);
+  await page.locator('.distance').scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.distance')).opacity === '1');
+});
+
 await browser.close();
 console.log(failures ? `${failures} failed` : 'all passed');
 process.exit(failures ? 1 : 0);

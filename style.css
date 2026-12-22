@@ -144,15 +144,19 @@ h2 {
 }
 section p { margin: 0.3rem 0; }
 
-.card {
-  margin: 1.25rem 0 0;
-  padding: 1rem 1.1rem 1.2rem;
-  background: var(--cream);
-  border: 1.5px solid rgba(46, 86, 49, 0.35);
-  border-radius: 8px;
-  box-shadow: 0 2px 0 rgba(163, 32, 27, 0.12);
+.card { margin-top: 1.5rem; padding: 1rem 0; }
+.card h2 { margin-top: .2rem; }
+.intro::after, .prize::after {
+  content: ""; display: block; margin: 1.5rem auto 0;
+  width: min(12rem, 65%); border-bottom: 3px double #ae8951;
 }
-.card h2 { margin-top: 0.2rem; }
+.distance {
+  padding: 1.5rem clamp(.6rem, 3vw, 2rem);
+  background: #e8efe1;
+  border-block: 1px solid #98ac8c;
+}
+.prize { max-width: 32rem; margin-inline: auto; }
+.prize .bow { width: 76px; margin-bottom: .6rem; }
 
 .lead { max-width: 30rem; margin: 0.3rem auto 0; }
 
