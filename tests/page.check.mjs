@@ -32,7 +32,7 @@ let failures = 0;
 async function check(name, fn) {
   const page = await browser.newPage({ viewport: { width: 375, height: 812 } });
   try { await fn(page); console.log('ok  ', name); }
-  catch (e) { failures++; console.log('FAIL', name, '\n     ', e.message.split('\n')[0]); }
+  catch (e) { failures++; console.log('FAIL', name, '\n     ', e.stack); }
   finally { await page.close(); }
 }
 async function stub(page, body, delay = 0) {
@@ -258,6 +258,48 @@ await check('network failure keeps the form usable', async (page) => {
   await page.getByText(/couldn't send/i).waitFor();
   assert.equal(await page.getByLabel('Name', { exact: true }).inputValue(), 'Test Person');
   assert.equal(await page.getByRole('button', { name: 'Send RSVP' }).isEnabled(), true);
+});
+
+await check('keyboard lap estimates and reduced motion', async (page) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(url);
+  const laps = page.getByRole('slider', { name: 'How far will you go?' });
+  await laps.press('Home');
+  assert.equal(await laps.getAttribute('aria-valuetext'), '1 lap · about 1.3 miles');
+  await laps.press('ArrowRight');
+  assert.equal(await page.locator('#distance').textContent(), '2 laps · about 2.6 miles');
+  await laps.press('End');
+  assert.equal(await laps.getAttribute('aria-valuetext'), '20 laps · about 26.2 miles');
+  assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto');
+  assert.equal(await page.getByLabel(/Head count/).inputValue(), '1');
+});
+
+await check('celebration starts on confirmation only', async (page) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await stub(page, { ok: true });
+  await page.goto(url);
+  const celebrating = () => page.evaluate(() => document.getAnimations().some(a => a.animationName === 'shower'));
+  assert.equal(await celebrating(), false);
+  await fill(page);
+  await page.getByRole('button', { name: 'Send RSVP' }).click();
+  await page.locator('#rsvp-done').waitFor();
+  assert.equal(await celebrating(), true);
+});
+
+await check('sections fade in without flashing first', async (page) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(url);
+  await page.waitForTimeout(300);
+  const ops = await page.locator('.questions').evaluate(async (el) => {
+    window.scrollTo({ top: el.offsetTop - innerHeight + 60, behavior: 'instant' });
+    const out = [];
+    for (let i = 0; i < 40; i++) { await new Promise(requestAnimationFrame); out.push(+getComputedStyle(el).opacity); }
+    return out;
+  });
+  const dip = ops.findIndex((o, i) => i > 0 && ops[i - 1] > 0.9 && o < 0.5);
+  assert.equal(dip, -1, 'opacity per frame: ' + ops.map((o) => o.toFixed(2)).join(','));
+  assert.equal(ops.at(-1), 1);
 });
 
 await browser.close();

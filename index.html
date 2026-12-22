@@ -50,13 +50,21 @@
     <a class="ribbon" href="#rsvp">RSVP</a>
   </header>
 
-  <img class="scene" src="assets/scene.jpg" alt="A runner, a child on a scooter, a cyclist and a roller skater in Santa hats between two palm trees strung with lights" width="973" height="370">
+  <div class="scene">
+    <img src="assets/scene.jpg" alt="A runner, a child on a scooter, a cyclist and a roller skater in Santa hats between two palm trees strung with lights" width="973" height="370">
+  </div>
 
   <main>
     <section class="card">
       <h2>What it is</h2>
       <p>As many laps as you want around the Lakoya circle.</p>
       <p class="marathon"><span>One lap is about 1.3 miles.</span> <span>20 laps is a marathon.</span></p>
+      <div class="planner" hidden>
+        <label for="laps">How far will you go?</label>
+        <output id="distance" for="laps" aria-live="off"></output>
+        <input id="laps" type="range" min="1" max="20" value="5">
+        <div class="ends" aria-hidden="true"><span>1 lap</span><span>20 laps</span></div>
+      </div>
       <ul class="activities">
         <li>Walk</li>
         <li>Run</li>
@@ -125,6 +133,7 @@
       </form>
 
       <div class="after" hidden>
+        <div class="confetti" aria-hidden="true"></div>
         <p class="done" id="rsvp-done" tabindex="-1">Thanks, you're on the list. See you Saturday, December 26 at 9:00 a.m. on Costa Circle.</p>
         <p class="cal-label">Add it to your calendar</p>
         <p class="cal">
@@ -142,5 +151,6 @@
 
 </div>
 <script src="rsvp.js"></script>
+<script src="motion.js"></script>
 </body>
 </html>

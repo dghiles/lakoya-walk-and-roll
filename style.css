@@ -280,3 +280,99 @@ button:disabled { opacity: 0.6; cursor: progress; }
   font-weight: 600;
   text-decoration: none;
 }
+
+.scene, .after { position: relative; }
+.scene img { width: 100%; }
+.scene i {
+  position: absolute;
+  width: 1%; aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fffbd4;
+  box-shadow: 0 0 5px 2px #ffcb57, 0 0 12px 4px #ffe793;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.planner {
+  max-width: 29rem;
+  margin: 1.2rem auto;
+  padding: 1rem 1.2rem;
+  border-block: 1px solid #cdb88f;
+  background: linear-gradient(90deg, transparent, var(--paper) 25% 75%, transparent);
+}
+.planner label {
+  color: var(--red);
+  font: italic 600 1.35rem/1.25 var(--display);
+}
+#distance { display: block; color: var(--green); font-weight: 600; }
+#laps {
+  --bike: var(--red) center / 74% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 30' fill='none' stroke='%23fffbf5' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'%3E%3Ccircle cx='8' cy='20' r='6'/%3E%3Ccircle cx='28' cy='20' r='6'/%3E%3Cpath d='M8 20l6-10h10l-7 10H8m9 0L12 6m-3 0h6m13 14L23 4h5'/%3E%3C/svg%3E");
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 48px;
+  margin: 0.25rem 0 0;
+  cursor: pointer;
+  background: linear-gradient(to right, var(--green) var(--progress), #d6c8ac var(--progress))
+    center / calc(100% - 40px) 4px no-repeat;
+}
+#laps::-webkit-slider-thumb {
+  appearance: none;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--bike);
+}
+#laps::-moz-range-thumb {
+  width: 40px; height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: var(--bike);
+}
+.ends { display: flex; justify-content: space-between; font-size: 1rem; color: var(--green); }
+@media (forced-colors: active) { #laps { appearance: auto; } }
+
+.confetti {
+  position: absolute;
+  inset: -1rem 0 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes settle { from { opacity: 0; transform: translateY(-18px); } }
+@keyframes extend { from { transform: scaleX(0); } }
+@keyframes unfurl { from { transform: scaleX(.82); } }
+@keyframes twinkle {
+  0%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(.5); }
+  45% { opacity: .95; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes shower {
+  from { opacity: 1; transform: translateY(-16px) rotate(0); }
+  to { opacity: 0; transform: translate(var(--drift), 210px) rotate(400deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .garland { animation: settle .65s ease-out backwards; }
+  .kicker, h1 { animation: rise .55s ease-out .12s backwards; }
+  .year::before, .year::after { animation: extend .55s ease-out .32s backwards; }
+  .year::before { transform-origin: right; }
+  .year::after { transform-origin: left; }
+  .tagline, .when, .map { animation: rise .48s ease-out .36s backwards; }
+  .ribbon { animation: unfurl .45s cubic-bezier(.22,1,.36,1) .55s backwards; }
+  .scene { animation: rise .55s ease-out .72s backwards; }
+  .scene.arrive i { animation: twinkle 1.45s ease-in-out 2; }
+  .reveal:not(.arrive) { opacity: 0; }
+  section.arrive, .after { animation: rise .45s ease-out; }
+  .ribbon, button, .cal a { transition: transform .18s ease; }
+  :is(.ribbon, button:enabled, .cal a):hover { transform: translateY(-2px); }
+  :is(.ribbon, button:enabled, .cal a):active { transform: scale(.97); }
+  .confetti i {
+    position: absolute;
+    width: 6px; height: 11px;
+    background: var(--red);
+    animation: shower 1.35s ease-out both;
+  }
+  .confetti i:nth-child(3n) { background: var(--green); }
+  .confetti i:nth-child(3n+1) { background: #cf942d; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
