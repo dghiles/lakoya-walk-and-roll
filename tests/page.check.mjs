@@ -65,7 +65,9 @@ await check('event facts appear verbatim', async (page) => {
   assert.ok(!text.includes('yahoo.com'), 'personal email still on the page');
   const activities = await page.locator('ul.activities li').allTextContents();
   assert.deepEqual(activities.map((s) => s.trim()), ['Walk', 'Run', 'Jog', 'Bike', 'Roller skate', 'Anything without a motor']);
-  assert.equal(await page.locator('.card').count(), 3);
+  assert.equal(await page.locator('.card').count(), 4);
+  const assets = await page.evaluate(() => [...document.querySelectorAll('link[rel=stylesheet][href^="style"], script[src]')].map((e) => e.getAttribute('href') || e.getAttribute('src')));
+  for (const a of assets) assert.match(a, /\?v=\d+$/, `${a} not versioned, so a cached copy can mismatch the page`);
   const provided = await page.locator('ul.provided li').allTextContents();
   assert.deepEqual(provided.map((s) => s.trim()), ['Starting line', 'Water', 'Snacks', 'Refreshment table']);
   assert.ok(!/tent|beverage/i.test(text), 'old tent/beverages wording still on the page');
@@ -263,7 +265,7 @@ await check('network failure keeps the form usable', async (page) => {
 await check('keyboard lap estimates and reduced motion', async (page) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(url);
-  const laps = page.getByRole('slider', { name: 'How far will you go?' });
+  const laps = page.getByRole('slider', { name: 'Slide to pick your laps' });
   await laps.press('Home');
   assert.equal(await laps.getAttribute('aria-valuetext'), '1 lap · about 1.3 miles');
   await laps.press('ArrowRight');
